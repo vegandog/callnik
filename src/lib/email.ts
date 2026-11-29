@@ -173,7 +173,7 @@ export async function sendActivationEmail(to: string, businessName: string, twil
         <table width="100%" cellpadding="0" cellspacing="0" style="background:#fef9c3;border-radius:10px;margin-bottom:20px;">
           <tr><td style="padding:12px 18px;text-align:right;">
             <p style="margin:0;font-size:14px;color:#854d0e;font-family:${F};text-align:right;">
-              ⏱️ המספר החדש שלך יהיה פעיל לחיוג תוך <strong>עד 24 שעות</strong> - זה זמן ההפצה הרגיל ברשתות הישראליות.
+              ⏱️ המספר החדש שלך יהיה פעיל לחיוג תוך <strong>24 שעות</strong> - זה זמן ההפצה הרגיל ברשתות הישראליות.
             </p>
           </td></tr>
         </table>
