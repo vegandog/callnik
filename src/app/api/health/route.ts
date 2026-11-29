@@ -102,7 +102,8 @@ async function checkConversationInit() {
 
   if (!customer) return { ok: true, message: 'no active customers to test' }
 
-  const number = customer.telnyx_number!.replace('+972', '')
+  // Send without +: ElevenLabs sends "97243763904" (no leading +)
+  const number = customer.telnyx_number!.replace('+', '')
   const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/elevenlabs/conversation-init`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
