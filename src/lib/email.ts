@@ -174,6 +174,38 @@ export async function sendActivationEmail(to: string, businessName: string, twil
           כדי להפעיל את הפניית השיחות, חייג את הקוד הבא מהטלפון שלך:
         </p>
         ${codeSection}
+        <p style="margin:0 0 12px;font-size:14px;color:#374151;font-family:${F};text-align:right;">
+          אחרי כל שיחה שלא נענתה תקבל סיכום <strong>בוואטסאפ ובמייל</strong>:
+        </p>
+        <table cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
+          <tr><td>
+            <table cellpadding="0" cellspacing="0" style="width:240px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.12);border:1px solid #e5e7eb;">
+              <tr><td style="background:#075E54;padding:10px 14px;">
+                <table cellpadding="0" cellspacing="0"><tr>
+                  <td style="width:32px;vertical-align:middle;">
+                    <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.2);text-align:center;line-height:32px;color:#fff;font-weight:700;font-size:13px;font-family:${F};">C</div>
+                  </td>
+                  <td style="padding-right:8px;vertical-align:middle;">
+                    <p style="margin:0;color:#fff;font-size:13px;font-weight:600;font-family:${F};">Callnik</p>
+                    <p style="margin:0;color:#a7f3d0;font-size:11px;font-family:${F};">מחובר</p>
+                  </td>
+                </tr></table>
+              </td></tr>
+              <tr><td style="background:#ECE5DD;padding:10px;">
+                <table cellpadding="0" cellspacing="0" style="width:92%;background:#fff;border-radius:10px 10px 10px 2px;padding:9px 11px;box-shadow:0 1px 2px rgba(0,0,0,0.08);">
+                  <tr><td>
+                    <p style="margin:0 0 5px;font-size:10px;color:#128C7E;font-weight:700;font-family:${F};">Callnik</p>
+                    <p style="margin:0 0 3px;font-size:11px;color:#111;line-height:1.6;font-family:${F};">הודעה חדשה מ-<strong>דני לוי</strong> ב-14:35.</p>
+                    <p style="margin:0 0 3px;font-size:11px;color:#111;line-height:1.6;font-family:${F};">בקשה: לתאם פגישה לשבוע הבא</p>
+                    <p style="margin:0 0 7px;font-size:11px;color:#111;line-height:1.6;font-family:${F};">לחזרה: 050-1234567</p>
+                    <p style="margin:0 0 6px;font-size:11px;color:#2563eb;font-family:${F};">callnik.com/calls/abc123</p>
+                    <p style="margin:0;font-size:9px;color:#999;font-family:${F};text-align:left;">14:35 ✓✓</p>
+                  </td></tr>
+                </table>
+              </td></tr>
+            </table>
+          </td></tr>
+        </table>
       </td>
     </tr>
     <tr>
