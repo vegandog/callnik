@@ -84,6 +84,31 @@ async function findElevenLabsConversation(
 
 export async function POST(req: NextRequest) {
   const body = await req.formData()
+
+  // WhatsApp message status callback — send SMS fallback if delivery failed
+  const messageStatus = body.get('MessageStatus') as string | null
+  if (messageStatus) {
+    if (messageStatus === 'failed' || messageStatus === 'undelivered') {
+      const { searchParams } = new URL(req.url)
+      const to = searchParams.get('to')
+      const smsBody = searchParams.get('body')
+      if (to && smsBody) {
+        try {
+          const twilio = (await import('twilio')).default
+          const c = twilio(process.env.TWILIO_ACCOUNT_SID!, process.env.TWILIO_AUTH_TOKEN!)
+          await c.messages.create({
+            from: process.env.TWILIO_SMS_FROM || '+12674607274',
+            to,
+            body: smsBody,
+          })
+        } catch (e) {
+          console.error('SMS fallback failed:', e)
+        }
+      }
+    }
+    return NextResponse.json({ ok: true })
+  }
+
   const callSid = body.get('CallSid') as string
   const callStatus = body.get('CallStatus') as string
   const duration = parseInt(body.get('CallDuration') as string || '0', 10)

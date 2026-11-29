@@ -48,7 +48,10 @@ export async function sendCallNotification(
 
   const smsBody = `Callnik - הודעה חדשה מ-${displayName} ב-${callTime}.\n${templateSummary}\nלחזרה: Callnik — ${callerNumber || 'לא ידוע'}\ncallnik.com/calls/${callId}`
 
-  // WhatsApp primary
+  // WhatsApp primary — with StatusCallback so if delivery fails, /api/twilio/status sends SMS
+  const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://callnik.com'
+  const statusCallback = `${BASE_URL}/api/twilio/status?to=${encodeURIComponent(normalizedTo)}&callId=${encodeURIComponent(callId)}&body=${encodeURIComponent(smsBody)}`
+
   let whatsappOk = false
   try {
     if (TEMPLATE_SID) {
@@ -63,12 +66,14 @@ export async function sendCallNotification(
           '4': callerNumber || 'לא ידוע',
           '5': callId,
         }),
+        statusCallback,
       })
     } else {
       await client().messages.create({
         from: WHATSAPP_FROM,
         to: `whatsapp:${normalizedTo}`,
         body: smsBody,
+        statusCallback,
       })
     }
     whatsappOk = true
