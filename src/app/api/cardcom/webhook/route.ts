@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendActivationEmail } from '@/lib/email'
 import { getVoiceName } from '@/lib/constants'
-import { findAvailableIsraeliNumber, orderIsraeliNumber } from '@/lib/telnyx'
+import { findAvailableIsraeliNumber, orderIsraeliNumber, registerElevenLabsNumber } from '@/lib/telnyx'
+import { getAgentIdForVoice } from '@/lib/constants'
 
 const CARDCOM_TERMINAL = 190666
 const CARDCOM_API_NAME = 'sAwPXwN5jjRPhSKn5NRn'
@@ -165,6 +166,8 @@ export async function POST(req: NextRequest) {
         const orderStatus = await orderIsraeliNumber(phoneNumber, customerId)
         if (orderStatus === 'success') {
           await dbPatch('customers', `id=eq.${customerId}`, { telnyx_number: phoneNumber })
+          const agentId = getAgentIdForVoice(customer.voice_id)
+          registerElevenLabsNumber(phoneNumber, agentId, `Callnik - ${customer.business_name}`).catch(console.error)
           const admin = createAdminClient()
           const { data: userRow } = await admin
             .from('users')

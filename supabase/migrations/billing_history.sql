@@ -21,3 +21,6 @@ create policy "users_own_billing" on billing_history
       select customer_id from users where id = auth.uid()
     )
   );
+
+-- Required: Supabase post-2026-10-30 requires explicit GRANT for new tables
+grant select, insert, update on public.billing_history to service_role;

@@ -41,3 +41,33 @@ export async function releaseNumber(phoneNumber: string): Promise<boolean> {
   const res = await apiFetch(`/phone_numbers/${encodeURIComponent(phoneNumber)}`, { method: 'DELETE' })
   return res.ok || res.status === 404
 }
+
+export async function registerElevenLabsNumber(phoneNumber: string, agentId: string, label: string): Promise<string | null> {
+  const res = await fetch('https://api.elevenlabs.io/v1/convai/phone-numbers', {
+    method: 'POST',
+    headers: {
+      'xi-api-key': process.env.ELEVENLABS_API_KEY!,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ provider: 'sip_trunk', phone_number: phoneNumber, label, agent_id: agentId }),
+  })
+  if (!res.ok) return null
+  const data = await res.json()
+  return data.phone_number_id ?? null
+}
+
+export async function unregisterElevenLabsNumber(phoneNumber: string): Promise<void> {
+  // Find phone_number_id by listing and matching
+  const listRes = await fetch('https://api.elevenlabs.io/v1/convai/phone-numbers', {
+    headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY! },
+  })
+  if (!listRes.ok) return
+  const data = await listRes.json()
+  const nums: { phone_number: string; phone_number_id?: string }[] = Array.isArray(data) ? data : (data.phone_numbers ?? [])
+  const found = nums.find(n => n.phone_number === phoneNumber)
+  if (!found?.phone_number_id) return
+  await fetch(`https://api.elevenlabs.io/v1/convai/phone-numbers/${found.phone_number_id}`, {
+    method: 'DELETE',
+    headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY! },
+  })
+}

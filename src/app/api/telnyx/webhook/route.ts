@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendActivationEmail } from '@/lib/email'
-import { getVoiceName } from '@/lib/constants'
+import { getVoiceName, getAgentIdForVoice } from '@/lib/constants'
+import { registerElevenLabsNumber } from '@/lib/telnyx'
 
 const TELNYX_PUBLIC_KEY = 'QJHXQYxeNOBvYW29es8IAdrSNfDIGlJPrxOp8CqWM8A='
 
@@ -78,8 +79,10 @@ export async function POST(req: NextRequest) {
     .update(updatePayload)
     .eq('id', customerId)
 
-  // Send activation email only for pending→complete transitions (number not previously set)
+  // Register in ElevenLabs and send activation email only for pending→complete transitions
   if (!customer.telnyx_number) {
+    const agentId = getAgentIdForVoice(customer.voice_id)
+    registerElevenLabsNumber(phoneNumber, agentId, `Callnik - ${customer.business_name}`).catch(console.error)
     const { data: userRow } = await admin
       .from('users')
       .select('id, email')

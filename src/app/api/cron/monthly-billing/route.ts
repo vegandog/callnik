@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendBillingFailureEmail } from '@/lib/email'
-import { releaseNumber } from '@/lib/telnyx'
+import { releaseNumber, unregisterElevenLabsNumber } from '@/lib/telnyx'
 
 const CARDCOM_TERMINAL = 190666
 const CARDCOM_API_NAME = 'sAwPXwN5jjRPhSKn5NRn'
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
     await Promise.allSettled(
       cancellingDue
         .filter(c => c.telnyx_number)
-        .map(c => releaseNumber(c.telnyx_number!))
+        .flatMap(c => [releaseNumber(c.telnyx_number!), unregisterElevenLabsNumber(c.telnyx_number!)])
     )
     await supabase
       .from('customers')
@@ -151,7 +151,10 @@ export async function GET(req: NextRequest) {
         if (failures >= 3) {
           update.status = 'cancelled'
           update.telnyx_number = null
-          if (customer.telnyx_number) releaseNumber(customer.telnyx_number).catch(console.error)
+          if (customer.telnyx_number) {
+            releaseNumber(customer.telnyx_number).catch(console.error)
+            unregisterElevenLabsNumber(customer.telnyx_number).catch(console.error)
+          }
         }
 
         await supabase.from('customers').update(update).eq('id', customer.id)
