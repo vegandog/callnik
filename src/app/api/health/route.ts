@@ -20,7 +20,7 @@ async function checkCustomersHaveNumbers() {
   return { ok: true, message: 'all active customers have numbers' }
 }
 
-// 2. All Telnyx active numbers registered in ElevenLabs
+// 2. All Telnyx active numbers registered in ElevenLabs AND supports_inbound=true
 async function checkElevenLabsRegistrations() {
   const supabase = createAdminClient()
   const { data: customers } = await supabase
@@ -36,15 +36,24 @@ async function checkElevenLabsRegistrations() {
   })
   if (!elRes.ok) return { ok: false, message: 'ElevenLabs API unreachable' }
   const elData = await elRes.json()
-  const registered = new Set(
-    (Array.isArray(elData) ? elData : elData.phone_numbers ?? []).map((n: { phone_number: string }) => n.phone_number)
-  )
+  const elNums: { phone_number: string; supports_inbound?: boolean }[] = Array.isArray(elData) ? elData : elData.phone_numbers ?? []
+  const elMap = new Map(elNums.map(n => [n.phone_number, n]))
 
-  const missing = customers.filter(c => !registered.has(c.telnyx_number!))
+  const missing = customers.filter(c => !elMap.has(c.telnyx_number!))
   if (missing.length > 0) {
     return { ok: false, message: `not registered in ElevenLabs: ${missing.map(c => `${c.telnyx_number} (${c.business_name})`).join(', ')}` }
   }
-  return { ok: true, message: `${customers.length} number(s) registered in ElevenLabs` }
+
+  // Check supports_inbound - if false, SIP trunk not configured (needs portal setup)
+  const badSip = customers.filter(c => elMap.get(c.telnyx_number!)?.supports_inbound !== true)
+  if (badSip.length > 0) {
+    return {
+      ok: false,
+      message: `supports_inbound=false (SIP trunk לא מוגדר - צריך פורטל ElevenLabs): ${badSip.map(c => `${c.telnyx_number} (${c.business_name})`).join(', ')}`,
+    }
+  }
+
+  return { ok: true, message: `${customers.length} number(s) registered and inbound-ready` }
 }
 
 // 3. All agents have post-call webhook connected

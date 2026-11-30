@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendActivationEmail } from '@/lib/email'
 import { getVoiceName } from '@/lib/constants'
-import { findAvailableIsraeliNumber, orderIsraeliNumber, registerElevenLabsNumber } from '@/lib/telnyx'
+import { findAvailableIsraeliNumber, orderIsraeliNumber, registerElevenLabsNumber, verifyElevenLabsNumber, alertElevenLabsSetupNeeded } from '@/lib/telnyx'
 import { getAgentIdForVoice } from '@/lib/constants'
 
 const CARDCOM_TERMINAL = 190666
@@ -167,7 +167,19 @@ export async function POST(req: NextRequest) {
         if (orderStatus === 'success') {
           await dbPatch('customers', `id=eq.${customerId}`, { telnyx_number: phoneNumber })
           const agentId = getAgentIdForVoice(customer.voice_id)
-          registerElevenLabsNumber(phoneNumber, agentId, `Callnik - ${customer.business_name}`).catch(console.error)
+          registerElevenLabsNumber(phoneNumber, agentId, `Callnik - ${customer.business_name}`)
+            .then(async (phoneNumberId) => {
+              if (!phoneNumberId) {
+                await alertElevenLabsSetupNeeded(phoneNumber, customer.business_name)
+                return
+              }
+              await new Promise(r => setTimeout(r, 4000))
+              const { supportsInbound, hasProviderConfig } = await verifyElevenLabsNumber(phoneNumberId)
+              if (!supportsInbound || !hasProviderConfig) {
+                await alertElevenLabsSetupNeeded(phoneNumber, customer.business_name)
+              }
+            })
+            .catch(console.error)
           const admin = createAdminClient()
           const { data: userRow } = await admin
             .from('users')

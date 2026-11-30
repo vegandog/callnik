@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendActivationEmail } from '@/lib/email'
 import { getVoiceName, getAgentIdForVoice } from '@/lib/constants'
-import { registerElevenLabsNumber } from '@/lib/telnyx'
+import { registerElevenLabsNumber, verifyElevenLabsNumber, alertElevenLabsSetupNeeded } from '@/lib/telnyx'
 
 const TELNYX_PUBLIC_KEY = 'QJHXQYxeNOBvYW29es8IAdrSNfDIGlJPrxOp8CqWM8A='
 
@@ -82,7 +82,19 @@ export async function POST(req: NextRequest) {
   // Register in ElevenLabs and send activation email only for pending→complete transitions
   if (!customer.telnyx_number) {
     const agentId = getAgentIdForVoice(customer.voice_id)
-    registerElevenLabsNumber(phoneNumber, agentId, `Callnik - ${customer.business_name}`).catch(console.error)
+    registerElevenLabsNumber(phoneNumber, agentId, `Callnik - ${customer.business_name}`)
+      .then(async (phoneNumberId) => {
+        if (!phoneNumberId) {
+          await alertElevenLabsSetupNeeded(phoneNumber, customer.business_name)
+          return
+        }
+        await new Promise(r => setTimeout(r, 4000))
+        const { supportsInbound, hasProviderConfig } = await verifyElevenLabsNumber(phoneNumberId)
+        if (!supportsInbound || !hasProviderConfig) {
+          await alertElevenLabsSetupNeeded(phoneNumber, customer.business_name)
+        }
+      })
+      .catch(console.error)
     const { data: userRow } = await admin
       .from('users')
       .select('id, email')

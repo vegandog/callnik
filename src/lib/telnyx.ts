@@ -42,6 +42,10 @@ export async function releaseNumber(phoneNumber: string): Promise<boolean> {
   return res.ok || res.status === 404
 }
 
+// ⚠️ CRITICAL: API registration does NOT configure the SIP trunk.
+// After calling this, ALWAYS call verifyElevenLabsNumber() to check supports_inbound.
+// If supports_inbound=false → manual portal setup required:
+// elevenlabs.io/app/agents/channels/telephony → Import > From SIP Trunk → enter number + sip.telnyx.com
 export async function registerElevenLabsNumber(phoneNumber: string, agentId: string, label: string): Promise<string | null> {
   const res = await fetch('https://api.elevenlabs.io/v1/convai/phone-numbers', {
     method: 'POST',
@@ -54,6 +58,36 @@ export async function registerElevenLabsNumber(phoneNumber: string, agentId: str
   if (!res.ok) return null
   const data = await res.json()
   return data.phone_number_id ?? null
+}
+
+export async function verifyElevenLabsNumber(phoneNumberId: string): Promise<{ supportsInbound: boolean; hasProviderConfig: boolean }> {
+  try {
+    const res = await fetch(`https://api.elevenlabs.io/v1/convai/phone-numbers/${phoneNumberId}`, {
+      headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY! },
+    })
+    if (!res.ok) return { supportsInbound: false, hasProviderConfig: false }
+    const data = await res.json()
+    return {
+      supportsInbound: data.supports_inbound === true,
+      hasProviderConfig: data.provider_config !== null && data.provider_config !== undefined,
+    }
+  } catch {
+    return { supportsInbound: false, hasProviderConfig: false }
+  }
+}
+
+export async function alertElevenLabsSetupNeeded(phoneNumber: string, businessName: string): Promise<void> {
+  try {
+    const twilio = (await import('twilio')).default
+    const client = twilio(process.env.TWILIO_ACCOUNT_SID!, process.env.TWILIO_AUTH_TOKEN!)
+    await client.messages.create({
+      from: process.env.TWILIO_WHATSAPP_FROM!,
+      to: 'whatsapp:+972524680164',
+      body: `🚨 Callnik: מספר ${phoneNumber} (${businessName}) נרכש אבל ElevenLabs לא מוגדר - supports_inbound=false!\n\nדרוש רישום ידני:\nhttps://elevenlabs.io/app/agents/channels/telephony\nImport > From SIP Trunk`,
+    })
+  } catch (e) {
+    console.error('alertElevenLabsSetupNeeded failed:', e)
+  }
 }
 
 export async function unregisterElevenLabsNumber(phoneNumber: string): Promise<void> {
