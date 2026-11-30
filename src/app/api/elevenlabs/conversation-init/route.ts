@@ -35,8 +35,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ dynamic_variables: { business_name: 'העסק' } })
   }
 
-  // Demo number - return demo vars without customer lookup
-  if (calledNumber === '+97283762282') {
+  const supabase = createAdminClient()
+  const { data: customer } = await supabase
+    .from('customers')
+    .select('id, business_name, voice_id, tier, gcal_refresh_token, gcal_appointment_type, gcal_hours_start, gcal_hours_end, gcal_working_days')
+    .or(`twilio_number.eq.${calledNumber},telnyx_number.eq.${calledNumber}`)
+    .single()
+
+  // Demo number (no customer assigned) - return demo vars
+  if (!customer && calledNumber === '+97283762282') {
     return NextResponse.json({
       dynamic_variables: {
         is_demo_call: 'true',
@@ -44,13 +51,6 @@ export async function POST(req: NextRequest) {
       },
     })
   }
-
-  const supabase = createAdminClient()
-  const { data: customer } = await supabase
-    .from('customers')
-    .select('id, business_name, voice_id, tier, gcal_refresh_token, gcal_appointment_type, gcal_hours_start, gcal_hours_end, gcal_working_days')
-    .or(`twilio_number.eq.${calledNumber},telnyx_number.eq.${calledNumber}`)
-    .single()
 
   const businessName = customer?.business_name || 'העסק'
   const agentName = getVoiceName(customer?.voice_id)
