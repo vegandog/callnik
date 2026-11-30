@@ -9,7 +9,7 @@ const ERI_WHATSAPP = '0524680164'
 const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY!
 const CLAUDE_API_KEY = process.env.ANTHROPIC_API_KEY!
 const DEMO_AGENT_ID = process.env.ELEVENLABS_DEMO_AGENT_ID || 'agent_9301m82vkd99ehrs261xhzrxgea1'
-const DEMO_NUMBER = '+97283762282'
+const DEMO_NUMBER = '+97243763904'
 
 async function summarizeWithClaude(transcript: string, businessName: string, callerNumber?: string): Promise<string> {
   const callerHint = callerNumber
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true })
   }
 
-  // Demo call handling (08-3762282)
+  // Demo call handling (04-376-3904)
   if (
     dynVars.is_demo_call === 'true' ||
     webhookAgentId === DEMO_AGENT_ID ||

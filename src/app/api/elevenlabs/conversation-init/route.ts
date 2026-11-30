@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 function normalizeNumber(n: string | null | undefined): string | null {
   if (!n) return null
-  // Add + if missing (ElevenLabs sends "97283762282" not "+97283762282")
+  // Add + if missing (ElevenLabs sends "97243763904" not "+97243763904")
   return n.startsWith('+') ? n : `+${n}`
 }
 
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
     .single()
 
   // Demo number (no customer assigned) - return demo vars
-  if (!customer && calledNumber === '+97283762282') {
+  if (!customer && calledNumber === '+97243763904') {
     return NextResponse.json({
       dynamic_variables: {
         is_demo_call: 'true',
