@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
     .single()
 
   // Demo number (no customer assigned) - return demo vars
-  if (!customer && calledNumber === '+97243763904') {
+  if (!customer && calledNumber === '+97283762282') {
     return NextResponse.json({
       dynamic_variables: {
         is_demo_call: 'true',
