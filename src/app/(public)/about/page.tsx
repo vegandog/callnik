@@ -3,6 +3,7 @@ import Footer from '@/components/Footer'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://callnik.com/about' },
   title: 'אודות – Callnik',
   description: 'הצוות מאחורי Callnik - ניסיון של שנים בשירות טלפוני לעסקים קטנים.',
 }

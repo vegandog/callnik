@@ -2,6 +2,13 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'איך זה עובד – Callnik',
+  description: 'איך מפעילים את Callnik: נרשמים, מצרפים את העסק ומפנים את השיחות. המזכירה עונה בעברית ושולחת סיכום לוואטסאפ.',
+  alternates: { canonical: 'https://callnik.com/how-it-works' },
+}
 
 const steps = [
   {

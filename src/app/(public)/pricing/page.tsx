@@ -3,6 +3,13 @@ import Footer from '@/components/Footer'
 import Link from 'next/link'
 import { Check, ChevronLeft } from 'lucide-react'
 import CouponBanner from '@/components/CouponBanner'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'מחירים – Callnik',
+  description: 'מחירון Callnik - מזכירה AI בעברית לעסקים קטנים. 60 שיחות לחודש, תמלול, הקלטה והודעת וואטסאפ אחרי כל שיחה.',
+  alternates: { canonical: 'https://callnik.com/pricing' },
+}
 
 const basicFeatures = [
   '60 שיחות לחודש כלולות',
